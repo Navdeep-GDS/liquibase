@@ -1,0 +1,78 @@
+databaseChangeLog:
+
+  # ------------------------ #
+  #   1. SCHEMA CHANGES      #
+  # ------------------------ #
+
+  - changeSet:
+      id: schema-001-create-employee
+      author: navdeep
+      preConditions:
+        onFail: MARK_RAN
+        onError: HALT
+        - sqlCheck:
+            # Run only if table does NOT exist
+            sql: "SELECT COUNT(*) FROM user_tables WHERE UPPER(table_name) = 'EMPLOYEENEW'"
+            expectedResult: 0
+      sqlFile:
+        path: schema/001_create_employee.sql
+      rollback:
+        sqlFile:
+          path: rollback/rollback_001_create_employee.sql
+
+  - changeSet:
+      id: schema-002-add-email
+      author: navdeep
+      preConditions:
+        onFail: HALT
+        - tableExists:
+            tableName: EMPLOYEENEW
+        - not:
+            - columnExists:
+                tableName: EMPLOYEENEW
+                columnName: EMAIL
+      sqlFile:
+        path: schema/002_add_email.sql
+      rollback:
+        sqlFile:
+          path: rollback/rollback_002_add_email.sql
+
+  # ------------------------ #
+  #     2. DATA CHANGES      #
+  # ------------------------ #
+
+  - changeSet:
+      id: data-001-seed-employees
+      author: navdeep
+      preConditions:
+        onFail: HALT
+        - tableExists:
+            tableName: EMPLOYEENEW
+      sqlFile:
+        path: data/001_seed_employees.sql
+      rollback:
+        sqlFile:
+          path: rollback/rollback_001_seed_employees.sql
+
+  - changeSet:
+      id: data-002-update-roles
+      author: navdeep
+      preConditions:
+        onFail: HALT
+        - tableExists:
+            tableName: EMPLOYEENEW
+      sqlFile:
+        path: data/002_update_roles.sql
+      rollback:
+        sqlFile:
+          path: rollback/rollback_002_update_roles.sql
+
+  # ------------------------ #
+  #      3. VERSION TAG      #
+  # ------------------------ #
+  - changeSet:
+      id: tag-v1.0
+      author: navdeep
+      changes:
+        - tagDatabase:
+            tag: v1.0

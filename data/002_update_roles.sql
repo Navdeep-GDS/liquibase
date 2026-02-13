@@ -1,0 +1,2 @@
+UPDATE EMPLOYEEPROD SET ROLE = 'Senior Developer'
+WHERE NAME = 'Alice';
